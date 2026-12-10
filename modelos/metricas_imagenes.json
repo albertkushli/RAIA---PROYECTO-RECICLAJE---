@@ -1,0 +1,73 @@
+{
+  "dataset": "https://github.com/garythung/trashnet",
+  "extractor": "mobilenet_v3_small / IMAGENET1K_V1 (congelado)",
+  "semilla": 42,
+  "imagenes": {
+    "train": 1768,
+    "validacion": 253,
+    "test": 506
+  },
+  "C": 1.0,
+  "accuracy_validacion": 0.8656126482213439,
+  "accuracy_test": 0.8478260869565217,
+  "f1_macro_test": 0.8300540387337872,
+  "informe_test": {
+    "cardboard": {
+      "precision": 0.9375,
+      "recall": 0.9259259259259259,
+      "f1-score": 0.9316770186335404,
+      "support": 81.0
+    },
+    "glass": {
+      "precision": 0.82,
+      "recall": 0.82,
+      "f1-score": 0.82,
+      "support": 100.0
+    },
+    "metal": {
+      "precision": 0.8,
+      "recall": 0.8292682926829268,
+      "f1-score": 0.8143712574850299,
+      "support": 82.0
+    },
+    "paper": {
+      "precision": 0.872,
+      "recall": 0.9159663865546218,
+      "f1-score": 0.8934426229508197,
+      "support": 119.0
+    },
+    "plastic": {
+      "precision": 0.8210526315789474,
+      "recall": 0.8041237113402062,
+      "f1-score": 0.8125,
+      "support": 97.0
+    },
+    "trash": {
+      "precision": 0.8095238095238095,
+      "recall": 0.6296296296296297,
+      "f1-score": 0.7083333333333334,
+      "support": 27.0
+    },
+    "accuracy": 0.8478260869565217,
+    "macro avg": {
+      "precision": 0.8433460735171261,
+      "recall": 0.8208189910222184,
+      "f1-score": 0.8300540387337872,
+      "support": 506.0
+    },
+    "weighted avg": {
+      "precision": 0.8474402136764837,
+      "recall": 0.8478260869565217,
+      "f1-score": 0.8468408176961201,
+      "support": 506.0
+    }
+  },
+  "ejemplos_test": {
+    "cardboard": "data\\dataset-resized\\cardboard\\cardboard290.jpg",
+    "glass": "data\\dataset-resized\\glass\\glass183.jpg",
+    "metal": "data\\dataset-resized\\metal\\metal166.jpg",
+    "paper": "data\\dataset-resized\\paper\\paper140.jpg",
+    "plastic": "data\\dataset-resized\\plastic\\plastic205.jpg",
+    "trash": "data\\dataset-resized\\trash\\trash123.jpg"
+  }
+}

@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Descarga reproducible de TrashNet.
+data/dataset-resized/
+*.zip
+
+# Pesos y checkpoints de BETO: exceden el limite de GitHub.
+modelos/modelo_beto_residuos/
+modelos/modelo_beto_v4/
+modelos/resultados_beto/

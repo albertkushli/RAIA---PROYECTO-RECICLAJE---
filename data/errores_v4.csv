@@ -1,0 +1,152 @@
+seed,modelo,descripcion,real,prediccion
+42,SVM (solo reales),galletas blandas,Marron,Amarillo
+42,SVM (solo reales),tablet rota,Punto_Limpio,Gris
+42,SVM (solo reales),pañuelo de papel con mocos,Gris,Azul
+42,SVM (solo reales),pinza de la ropa rota,Gris,Punto_Limpio
+42,SVM (solo reales),libro viejo sin tapas,Azul,Punto_Limpio
+42,SVM (solo reales),toner de impresora vacio,Punto_Limpio,Amarillo
+42,SVM (solo reales),zapatos viejos,Punto_Limpio,Gris
+42,SVM (solo reales),esponja de baño vieja,Gris,Punto_Limpio
+42,SVM (solo reales),pesticida o insecticida,Punto_Limpio,Gris
+42,SVM (solo reales),papel fotografico,Gris,Azul
+42,SVM (solo reales),botella de lejia vacia,Amarillo,Verde
+42,SVM (solo reales),folleto de publicidad,Azul,Gris
+42,SVM (solo reales),mechero vacio,Gris,Amarillo
+42,SVM (solo reales),apuntes en folios,Azul,Gris
+42,SVM (solo reales),bote de gel de ducha,Amarillo,Punto_Limpio
+42,SVM (solo reales),cristal de ventana grande,Punto_Limpio,Gris
+42,SVM (solo reales),termometro de mercurio,Punto_Limpio,Gris
+42,SVM,galletas blandas,Marron,Azul
+42,SVM,pañuelo de papel con mocos,Gris,Azul
+42,SVM,zapatos viejos,Punto_Limpio,Azul
+42,SVM,blister de plastico de pilas,Amarillo,Punto_Limpio
+42,SVM,apuntes en folios,Azul,Punto_Limpio
+42,SVM,cristal de ventana grande,Punto_Limpio,Verde
+42,SVM,sobras del plato,Marron,Gris
+42,BETO,galletas blandas,Marron,Gris
+42,BETO,arena de pajaro sucia,Gris,Marron
+42,BETO,brocheta de madera usada,Marron,Gris
+42,BETO,toner de impresora vacio,Punto_Limpio,Amarillo
+42,BETO,olla de metal vieja,Punto_Limpio,Amarillo
+42,BETO,cacerola vieja,Punto_Limpio,Gris
+42,BETO,garrafa de aceite de freir usado,Punto_Limpio,Amarillo
+42,BETO,botella de lejia vacia,Amarillo,Verde
+42,BETO,cristal de ventana grande,Punto_Limpio,Gris
+42,BETO,plato de plastico de usar y tirar,Amarillo,Gris
+42,Ensemble SVM+BETO,galletas blandas,Marron,Gris
+42,Ensemble SVM+BETO,pañuelo de papel con mocos,Gris,Azul
+42,Ensemble SVM+BETO,brocheta de madera usada,Marron,Gris
+42,Ensemble SVM+BETO,zapatos viejos,Punto_Limpio,Azul
+42,Ensemble SVM+BETO,cacerola vieja,Punto_Limpio,Gris
+42,Ensemble SVM+BETO,garrafa de aceite de freir usado,Punto_Limpio,Amarillo
+42,Ensemble SVM+BETO,botella de lejia vacia,Amarillo,Verde
+42,Ensemble SVM+BETO,cristal de ventana grande,Punto_Limpio,Gris
+7,SVM (solo reales),tubo de pasta de dientes vacio,Amarillo,Gris
+7,SVM (solo reales),bandeja de aluminio de comida,Amarillo,Marron
+7,SVM (solo reales),chapa de botella,Amarillo,Verde
+7,SVM (solo reales),cartulina usada,Azul,Gris
+7,SVM (solo reales),bandeja de corcho blanco,Amarillo,Marron
+7,SVM (solo reales),fotografia vieja,Gris,Punto_Limpio
+7,SVM (solo reales),cristal de ventana grande,Punto_Limpio,Gris
+7,SVM (solo reales),lata de pintura abierta,Punto_Limpio,Amarillo
+7,SVM (solo reales),apuntes en folios,Azul,Punto_Limpio
+7,SVM (solo reales),bolsa de aspiradora llena,Gris,Amarillo
+7,SVM (solo reales),toallitas humedas,Gris,Punto_Limpio
+7,SVM (solo reales),globo pinchado,Gris,Punto_Limpio
+7,SVM (solo reales),tierra de maceta,Marron,Gris
+7,SVM (solo reales),gasa con sangre,Gris,Punto_Limpio
+7,SVM (solo reales),esponja de baño vieja,Gris,Punto_Limpio
+7,SVM (solo reales),ramas pequeñas de poda,Marron,Punto_Limpio
+7,SVM (solo reales),uñas cortadas,Gris,Punto_Limpio
+7,SVM (solo reales),funda de movil vieja,Gris,Punto_Limpio
+7,SVM (solo reales),memoria usb rota,Punto_Limpio,Gris
+7,SVM (solo reales),aceite de cocina usado,Punto_Limpio,Gris
+7,SVM (solo reales),consola de videojuegos rota,Punto_Limpio,Gris
+7,SVM (solo reales),hueso de aceituna,Marron,Punto_Limpio
+7,SVM (solo reales),caja de pizza manchada de grasa,Marron,Azul
+7,SVM,chapa de botella,Amarillo,Verde
+7,SVM,fotografia vieja,Gris,Punto_Limpio
+7,SVM,cristal de ventana grande,Punto_Limpio,Gris
+7,SVM,apuntes en folios,Azul,Punto_Limpio
+7,SVM,bolsa de aspiradora llena,Gris,Punto_Limpio
+7,SVM,globo pinchado,Gris,Punto_Limpio
+7,SVM,tierra de maceta,Marron,Gris
+7,SVM,gasa con sangre,Gris,Punto_Limpio
+7,SVM,uñas cortadas,Gris,Punto_Limpio
+7,SVM,funda de movil vieja,Gris,Punto_Limpio
+7,SVM,consola de videojuegos rota,Punto_Limpio,Gris
+7,BETO,plato de porcelana roto,Gris,Marron
+7,BETO,chapa de botella,Amarillo,Azul
+7,BETO,tupper de plastico viejo,Amarillo,Gris
+7,BETO,cristal de vaso,Gris,Verde
+7,BETO,fotografia vieja,Gris,Punto_Limpio
+7,BETO,lata de pintura abierta,Punto_Limpio,Amarillo
+7,BETO,bolsa de aspiradora llena,Gris,Amarillo
+7,BETO,globo pinchado,Gris,Punto_Limpio
+7,BETO,arena para gatos,Gris,Punto_Limpio
+7,BETO,funda de movil vieja,Gris,Punto_Limpio
+7,BETO,aceite de cocina usado,Punto_Limpio,Marron
+7,BETO,brik de tomate frito,Amarillo,Marron
+7,BETO,pelusas del suelo,Gris,Marron
+7,Ensemble SVM+BETO,chapa de botella,Amarillo,Azul
+7,Ensemble SVM+BETO,fotografia vieja,Gris,Punto_Limpio
+7,Ensemble SVM+BETO,lata de pintura abierta,Punto_Limpio,Amarillo
+7,Ensemble SVM+BETO,bolsa de aspiradora llena,Gris,Amarillo
+7,Ensemble SVM+BETO,globo pinchado,Gris,Punto_Limpio
+7,Ensemble SVM+BETO,funda de movil vieja,Gris,Punto_Limpio
+7,Ensemble SVM+BETO,aceite de cocina usado,Punto_Limpio,Marron
+2024,SVM (solo reales),papel plastificado,Gris,Azul
+2024,SVM (solo reales),sobras del plato,Marron,Gris
+2024,SVM (solo reales),papel film usado,Amarillo,Azul
+2024,SVM (solo reales),estropajo viejo,Gris,Punto_Limpio
+2024,SVM (solo reales),guia telefonica vieja,Azul,Punto_Limpio
+2024,SVM (solo reales),papel fotografico,Gris,Azul
+2024,SVM (solo reales),libreta de papel usada,Azul,Marron
+2024,SVM (solo reales),film transparente de cocina,Amarillo,Punto_Limpio
+2024,SVM (solo reales),papel sucio de aceite,Marron,Azul
+2024,SVM (solo reales),chupete viejo,Gris,Punto_Limpio
+2024,SVM (solo reales),botellin de agua con gas,Verde,Punto_Limpio
+2024,SVM (solo reales),blister con pastillas,Punto_Limpio,Gris
+2024,SVM (solo reales),productos quimicos de limpieza,Punto_Limpio,Gris
+2024,SVM (solo reales),carpetilla de plastico rota,Gris,Amarillo
+2024,SVM (solo reales),tubo de pasta de dientes vacio,Amarillo,Punto_Limpio
+2024,SVM (solo reales),jeringuilla usada,Punto_Limpio,Gris
+2024,SVM (solo reales),caja de pizza limpia sin grasa,Azul,Marron
+2024,SVM (solo reales),juguete de plastico sin pilas,Gris,Amarillo
+2024,SVM (solo reales),cartulina usada,Azul,Gris
+2024,SVM (solo reales),tomate podrido,Marron,Gris
+2024,SVM (solo reales),escoba rota,Gris,Punto_Limpio
+2024,SVM (solo reales),lavabo roto,Punto_Limpio,Gris
+2024,SVM (solo reales),televisor roto,Punto_Limpio,Gris
+2024,SVM (solo reales),mesa de madera vieja,Punto_Limpio,Marron
+2024,SVM (solo reales),barniz usado,Punto_Limpio,Gris
+2024,SVM (solo reales),tapon de corcho natural,Marron,Amarillo
+2024,SVM (solo reales),frigorifico roto,Punto_Limpio,Gris
+2024,SVM (solo reales),cabezas de gambas,Marron,Gris
+2024,SVM,papel plastificado,Gris,Azul
+2024,SVM,sobras del plato,Marron,Gris
+2024,SVM,guia telefonica vieja,Azul,Punto_Limpio
+2024,SVM,preservativo usado,Gris,Punto_Limpio
+2024,SVM,botellin de agua con gas,Verde,Punto_Limpio
+2024,SVM,carpetilla de plastico rota,Gris,Amarillo
+2024,SVM,jeringuilla usada,Punto_Limpio,Gris
+2024,SVM,caja de pizza limpia sin grasa,Azul,Marron
+2024,SVM,mesa de madera vieja,Punto_Limpio,Marron
+2024,SVM,botella de agua de vidrio,Verde,Amarillo
+2024,SVM,cabezas de gambas,Marron,Punto_Limpio
+2024,BETO,papel plastificado,Gris,Amarillo
+2024,BETO,guia telefonica vieja,Azul,Punto_Limpio
+2024,BETO,botellin de agua con gas,Verde,Amarillo
+2024,BETO,carpetilla de plastico rota,Gris,Azul
+2024,BETO,jeringuilla usada,Punto_Limpio,Gris
+2024,BETO,caja de pizza limpia sin grasa,Azul,Marron
+2024,BETO,pajita de plastico,Amarillo,Gris
+2024,BETO,bolsita de infusion usada,Marron,Amarillo
+2024,BETO,mesa de madera vieja,Punto_Limpio,Marron
+2024,Ensemble SVM+BETO,papel plastificado,Gris,Azul
+2024,Ensemble SVM+BETO,guia telefonica vieja,Azul,Punto_Limpio
+2024,Ensemble SVM+BETO,botellin de agua con gas,Verde,Amarillo
+2024,Ensemble SVM+BETO,carpetilla de plastico rota,Gris,Azul
+2024,Ensemble SVM+BETO,jeringuilla usada,Punto_Limpio,Gris
+2024,Ensemble SVM+BETO,caja de pizza limpia sin grasa,Azul,Marron
+2024,Ensemble SVM+BETO,mesa de madera vieja,Punto_Limpio,Marron

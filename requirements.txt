@@ -1,0 +1,13 @@
+pandas
+numpy
+requests
+scikit-learn
+joblib
+matplotlib
+seaborn
+torch
+torchvision
+Pillow
+transformers
+datasets
+accelerate
