@@ -11,3 +11,7 @@ Pillow
 transformers
 datasets
 accelerate
+fastapi
+uvicorn
+streamlit
+python-multipart
