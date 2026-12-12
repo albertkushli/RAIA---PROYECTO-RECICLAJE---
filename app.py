@@ -26,26 +26,72 @@ if "descripcion" not in st.session_state:
 if "feedback_enviado" not in st.session_state:
     st.session_state.feedback_enviado = False
 
-# Diseño
+# Identidad visual
+from html import escape
+import hashlib
+import random
 
 st.markdown("""
 <style>
-    .block-container {
-        max-width: 1100px;
-        padding-top: 3rem;
-    }
-
-    .stButton > button {
-        border-radius: 8px;
-    }
-
-    div[data-testid="stMetric"] {
-        border: 1px solid rgba(128,128,128,0.25);
-        border-radius: 12px;
-        padding: 15px;
-    }
+.stApp {background: #F4F7F1; color:#183D30;}
+[data-testid="stHeader"] {background:transparent;}
+[data-testid="stToolbar"], #MainMenu, footer {visibility:hidden;}
+.block-container {max-width:1180px;padding-top:2.5rem;padding-bottom:3rem;}
+[data-testid="stSidebar"] {background:#E7EFE5;}
+h1,h2,h3 {letter-spacing:-.035em;color:#123D2D;}
+.eco-hero {background:linear-gradient(115deg,#123D2D,#236548);border-radius:24px;padding:32px 38px;margin:12px 0 24px;color:white;}
+.eco-hero h1 {color:white;font-size:clamp(28px,4vw,48px);margin:8px 0;}
+.eco-hero p {color:#D1E6D8;margin:0;}
+.eco-kicker {color:#BCEB9D;font-size:12px;font-weight:700;letter-spacing:2px;}
+.eco-brand {font-size:26px;font-weight:800;letter-spacing:-1px;color:#123D2D;}
+.eco-brand span {color:#32865C;}
+[data-testid="stMetric"], [data-testid="stVerticalBlockBorderWrapper"] {background:white;border:1px solid #DCE7DB;border-radius:18px;padding:16px;box-shadow:0 4px 18px #123D2D08;}
+.stButton button, .stDownloadButton button, [data-testid="stFormSubmitButton"] button {border-radius:12px;min-height:44px;font-weight:600;}
+button[kind="primary"] {background:#236548!important;color:white!important;border-color:#236548!important;}
+[data-testid="stTabs"] [role="tablist"] {gap:8px;background:white;border-radius:16px;padding:8px;flex-wrap:wrap;}
+[data-testid="stTabs"] [role="tab"] {border-radius:10px;padding:10px 14px;font-weight:600;}
+[data-testid="stTabs"] [aria-selected="true"] {background:#E2EFE0;color:#123D2D;}
+[data-testid="stFileUploaderDropzone"] {background:white;border:1px dashed #91B29B;border-radius:16px;}
+.eco-result {background:white;border-radius:20px;padding:24px;border:1px solid #DCE7DB;border-left:7px solid var(--accent);margin:12px 0;}
+.eco-result h2 {margin:8px 0;}
+.eco-note {background:#E6F0E2;border-radius:14px;padding:16px;margin:10px 0;}
+@media(max-width:600px){.eco-hero{padding:24px}.block-container{padding-left:1rem;padding-right:1rem}}
 </style>
 """, unsafe_allow_html=True)
+
+def sugerencias(texto):
+    t = texto.casefold()
+    grupos = [
+        (("papel","servilleta","folio"), ["Papel limpio o periódico","Papel sucio con restos de comida","Papel plastificado"]),
+        (("cartón","carton","caja"), ["Caja de cartón limpia","Caja de pizza con restos de comida","Brik de leche vacío"]),
+        (("vidrio","cristal","vaso"), ["Botella de vidrio vacía","Vaso de cristal roto","Espejo roto"]),
+        (("plástico","plastico"), ["Botella de plástico vacía","Cepillo de dientes de plástico","Juguete de plástico"]),
+        (("metal","lata"), ["Lata de refresco vacía","Sartén vieja","Pieza metálica"]),
+    ]
+    for claves, opciones in grupos:
+        if any(c in t for c in claves):
+            return opciones
+    return []
+
+def registrar(datos):
+    st.session_state.historial.append({
+        "Hora": datetime.now().strftime("%H:%M:%S"),
+        "Residuo": datos["descripcion"],
+        "Contenedor": datos["informacion"]["nombre"],
+        "Confianza (%)": datos["confianza"],
+        "Tiempo (ms)": round(datos["tiempo"]*1000,2)
+    })
+
+def consultar(texto):
+    r = requests.post(URL_API+"/predecir", json={"descripcion":texto}, timeout=60)
+    r.raise_for_status()
+    return r.json()
+
+def tarjeta(datos, provisional=False):
+    info=datos["informacion"]
+    color=info["color"]
+    etiqueta="Hipótesis del modelo · pendiente de aclaración" if provisional else "Recomendación del modelo"
+    st.markdown(f'<div class="eco-result" style="--accent:{color}"><small>{etiqueta}</small><h2>{escape(info["icono"])} {escape(info["nombre"])}</h2><p>{escape(info["descripcion"])}</p></div>',unsafe_allow_html=True)
 
 # Conexión con el backend
 
@@ -138,12 +184,8 @@ if conectado:
 
 # Cabecera
 
-st.title("♻️ EcoClassify")
-
-st.write(
-    "Descubre dónde reciclar tus residuos "
-    "mediante inteligencia artificial."
-)
+st.markdown('<div class="eco-brand">◈ Eco<span>Classify.</span></div>',unsafe_allow_html=True)
+st.markdown('<div class="eco-hero"><div class="eco-kicker">INTELIGENCIA PARA UN FUTURO SOSTENIBLE</div><h1>Pequeñas acciones. Grandes cambios.</h1><p>Recicla mejor. Aprende en cada consulta.</p></div>',unsafe_allow_html=True)
 
 tab1, tab4, tab5, tab2, tab3 = st.tabs([
     "🔍 Texto",
@@ -184,6 +226,8 @@ with tab1:
             st.session_state.descripcion = ejemplo
             st.session_state.resultado = None
 
+    if "descripcion_pendiente" in st.session_state:
+        st.session_state.descripcion=st.session_state.pop("descripcion_pendiente")
     descripcion = st.text_input(
         "Descripción del residuo",
         placeholder="Ejemplo: botella de vino vacía",
@@ -249,7 +293,7 @@ with tab1:
 
     # Resultado
 
-    if st.session_state.resultado is not None:
+    if st.session_state.resultado is not None and st.session_state.resultado["descripcion"] == descripcion.strip():
 
         datos = st.session_state.resultado
 
@@ -265,32 +309,25 @@ with tab1:
             "Residuo analizado: " + datos["descripcion"]
         )
 
-        st.markdown(
-            f"""
-            <div style="
-                border: 2px solid {info['color']};
-                border-radius: 14px;
-                padding: 25px;
-                margin-bottom: 20px;
-            ">
-                <p style="margin: 0; font-size: 14px;">
-                    Contenedor recomendado por el modelo
-                </p>
-                <h1 style="
-                    color: {info['color']};
-                    margin: 10px 0;
-                    font-size: 36px;
-                ">
-                    {info['icono']} {info['nombre']}
-                </h1>
-                <p style="margin: 0;">
-                    {info['descripcion']}
-                </p>
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
-
+        baja = confianza < 50
+        tarjeta(datos, provisional=baja)
+        if baja:
+            st.markdown("### Vamos a concretar un poco")
+            st.write("La composición, el uso y el estado del residuo pueden cambiar su destino. Selecciona una descripción solo si coincide con tu residuo.")
+            opciones = sugerencias(datos["descripcion"])
+            clave = hashlib.sha256(datos["descripcion"].encode()).hexdigest()[:16]
+            elegida = st.radio("¿Cuál se parece a tu residuo?", opciones+["Otra descripción"], index=None, key="op_"+clave) if opciones else "Otra descripción"
+            detalle = st.text_input("Describe el objeto, su material y su estado", key="detalle_"+clave, max_chars=300) if elegida=="Otra descripción" else (elegida or "")
+            if st.button("Volver a analizar", key="refinar_"+clave, type="primary", disabled=not conectado or not detalle.strip() or detalle.strip()==datos["descripcion"]):
+                try:
+                    nuevo=consultar(detalle.strip())
+                    st.session_state.resultado=nuevo
+                    st.session_state.feedback_enviado=False
+                    st.session_state.descripcion_pendiente=nuevo["descripcion"]
+                    registrar(nuevo)
+                    st.rerun()
+                except requests.exceptions.RequestException:
+                    st.error("No se pudo completar la consulta.")
         if datos["nivel_confianza"] == "Alta":
 
             st.success("Predicción con confianza alta.")
@@ -309,78 +346,81 @@ with tab1:
                 "Añade más información antes de reciclarlo."
             )
 
-        col1, col2, col3 = st.columns(3)
+        if not baja:
+            st.info("💡 Consejo: " + info["consejo"])
+        with st.expander("Detalles de inteligencia artificial", expanded=False):
+            col1, col2, col3 = st.columns(3)
 
-        col1.metric(
-            "Confianza estimada",
-            f"{confianza:.2f}%"
-        )
-
-        col2.metric(
-            "Tiempo de predicción",
-            f"{datos['tiempo'] * 1000:.2f} ms"
-        )
-
-        col3.metric(
-            "Nivel de confianza",
-            datos["nivel_confianza"]
-        )
-
-        st.progress(confianza / 100)
-
-        st.caption(
-            "La confianza del modelo no garantiza "
-            "que la clasificación sea correcta."
-        )
-
-        st.info("💡 Consejo: " + info["consejo"])
-
-        # Probabilidades de todas las categorías
-
-        st.subheader("Probabilidades del modelo")
-
-        probabilidades = sorted(
-            datos["probabilidades"].items(),
-            key=lambda x: x[1],
-            reverse=True
-        )
-
-        for clase, probabilidad in probabilidades:
-
-            informacion = contenedores.get(clase, {})
-
-            color = informacion.get("color", "#64748B")
-            nombre = informacion.get("nombre", clase)
-            icono = informacion.get("icono", "")
-
-            st.markdown(
-                f"""
-                <div style="margin-bottom: 12px;">
-                    <div style="
-                        display: flex;
-                        justify-content: space-between;
-                        margin-bottom: 5px;
-                    ">
-                        <span>{icono} {nombre}</span>
-                        <strong>{probabilidad:.2f}%</strong>
-                    </div>
-                    <div style="
-                        background: rgba(128,128,128,0.15);
-                        border-radius: 6px;
-                        height: 12px;
-                        overflow: hidden;
-                    ">
-                        <div style="
-                            background: {color};
-                            width: {probabilidad}%;
-                            height: 12px;
-                            border-radius: 6px;
-                        "></div>
-                    </div>
-                </div>
-                """,
-                unsafe_allow_html=True
+            col1.metric(
+                "Confianza estimada",
+                f"{confianza:.2f}%"
             )
+
+            col2.metric(
+                "Tiempo de predicción",
+                f"{datos['tiempo'] * 1000:.2f} ms"
+            )
+
+            col3.metric(
+                "Nivel de confianza",
+                datos["nivel_confianza"]
+            )
+
+            st.progress(confianza / 100)
+
+            st.caption(
+                "La confianza del modelo no garantiza "
+                "que la clasificación sea correcta."
+            )
+
+
+
+            # Probabilidades de todas las categorías
+
+            st.subheader("Probabilidades del modelo")
+
+            probabilidades = sorted(
+                datos["probabilidades"].items(),
+                key=lambda x: x[1],
+                reverse=True
+            )
+
+            for clase, probabilidad in probabilidades:
+
+                informacion = contenedores.get(clase, {})
+
+                color = informacion.get("color", "#64748B")
+                nombre = informacion.get("nombre", clase)
+                icono = informacion.get("icono", "")
+
+                st.markdown(
+                    f"""
+                    <div style="margin-bottom: 12px;">
+                        <div style="
+                            display: flex;
+                            justify-content: space-between;
+                            margin-bottom: 5px;
+                        ">
+                            <span>{icono} {nombre}</span>
+                            <strong>{probabilidad:.2f}%</strong>
+                        </div>
+                        <div style="
+                            background: rgba(128,128,128,0.15);
+                            border-radius: 6px;
+                            height: 12px;
+                            overflow: hidden;
+                        ">
+                            <div style="
+                                background: {color};
+                                width: {probabilidad}%;
+                                height: 12px;
+                                border-radius: 6px;
+                            "></div>
+                        </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
 
         # Feedback
 
@@ -394,7 +434,7 @@ with tab1:
 
         else:
 
-            with st.form("feedback_form"):
+            with st.form("feedback_form_"+hashlib.sha256(datos["descripcion"].encode()).hexdigest()[:16]):
 
                 valoracion = st.radio(
                     "Valora la predicción",
@@ -473,7 +513,10 @@ with tab1:
 with tab4:
     st.subheader("Identifica un residuo con una fotografía")
     st.caption("El modelo reconoce seis materiales; no identifica todos los objetos ni residuos.")
-    archivo = st.file_uploader("Sube una fotografía", type=["jpg", "jpeg", "png"])
+    modo = st.radio("Origen de la imagen", ["Subir fotografía", "Hacer fotografía"], horizontal=True)
+    archivo = st.camera_input("Captura tu residuo", key="camara") if modo=="Hacer fotografía" else st.file_uploader("Sube una fotografía", type=["jpg", "jpeg", "png"], key="galeria")
+    if archivo is None:
+        st.info("Coloca un solo residuo, con buena iluminación y un fondo sencillo.")
     if archivo is not None:
         import hashlib
         identidad = hashlib.sha256(archivo.getvalue()).hexdigest()
@@ -482,8 +525,9 @@ with tab4:
             st.session_state.pop("resultado_visual", None)
             st.session_state.pop("resultado_aclaracion", None)
             st.session_state.pop("aclaracion_visual", None)
-        st.image(archivo, width=320)
-        if st.button("Analizar fotografía", type="primary", disabled=not conectado):
+        izquierda, derecha = st.columns([1,1], gap="large")
+        izquierda.image(archivo, use_container_width=True)
+        if derecha.button("Analizar fotografía", type="primary", disabled=not conectado, use_container_width=True):
             st.session_state.pop("resultado_visual", None)
             st.session_state.pop("resultado_aclaracion", None)
             try:
@@ -495,10 +539,10 @@ with tab4:
                 st.error(f"No se pudo analizar la imagen: {exc}")
         visual = st.session_state.get("resultado_visual")
         if visual:
-            st.metric("Material estimado", visual["material"].capitalize())
-            st.metric("Puntuación visual", f"{visual['confianza_material']:.2f}%")
+            derecha.metric("Material estimado", {"carton":"Cartón","plastico":"Plástico"}.get(visual["material"],visual["material"].capitalize()))
+            derecha.metric("Puntuación visual", f"{visual['confianza_material']:.2f}%")
             st.caption(f"Inferencia: {visual['tiempo']*1000:.2f} ms. La puntuación no garantiza un acierto.")
-            if visual["resultado"]:
+            if visual["resultado"] and visual["confianza_material"] >= 50:
                 info = visual["resultado"]["informacion"]
                 st.info(f"Propuesta si está limpio: {info['icono']} {info['nombre']}. {info['consejo']}")
             else:
@@ -520,7 +564,8 @@ with tab4:
                 info = d["informacion"]
                 st.subheader(f"{info['icono']} {info['nombre']}")
                 st.write(info["descripcion"])
-                st.info(info["consejo"])
+                if d["confianza"] >= 50:
+                    st.info(info["consejo"])
                 st.metric("Confianza textual", f"{d['confianza']:.2f}%")
                 st.caption("Recomendación del modelo textual; comprueba las normas locales.")
 
@@ -535,18 +580,47 @@ with tab5:
         ("¿Dónde llevar una pila gastada?", "Punto_Limpio", "Requiere recogida específica; también existen contenedores de pilas."),
     ]
     opciones_quiz = {"Amarillo":"🟡 Amarillo", "Azul":"🔵 Azul", "Verde":"🟢 Verde", "Marron":"🟤 Marrón", "Gris":"⚫ Gris", "Punto_Limpio":"♻️ Punto limpio"}
-    with st.form("quiz_reciclaje"):
-        respuestas = [st.radio(q, list(opciones_quiz), index=None, format_func=opciones_quiz.get, key=f"quiz_{i}") for i, (q, _, _) in enumerate(preguntas)]
-        evaluar = st.form_submit_button("Comprobar respuestas")
-    if evaluar:
-        if None in respuestas:
-            st.warning("Responde todas las preguntas.")
-        else:
-            aciertos = sum(r == correcta for r, (_, correcta, _) in zip(respuestas, preguntas))
-            st.metric("Resultado", f"{aciertos}/{len(preguntas)}")
-            for r, (q, correcta, explicacion) in zip(respuestas, preguntas):
-                mensaje = f"{q} — {opciones_quiz[correcta]}. {explicacion}"
-                (st.success if r == correcta else st.warning)(mensaje)
+    preguntas += [
+        ("¿Dónde va una lata de refresco vacía?", "Amarillo", "Es un envase metálico."),
+        ("¿Dónde va una caja de cartón limpia?", "Azul", "El cartón limpio se recoge con el papel."),
+        ("¿Dónde llevar un aparato electrónico roto?", "Punto_Limpio", "Los aparatos electrónicos requieren recogida específica."),
+        ("¿Dónde van las cáscaras de huevo?", "Marron", "Son residuos orgánicos."),
+        ("¿Dónde va una botella de vino vacía?", "Verde", "Es un envase de vidrio."),
+        ("¿Dónde va una colilla apagada?", "Gris", "Es un residuo de fracción resto."),
+    ]
+    if "quiz_orden" not in st.session_state:
+        st.session_state.quiz_orden=random.sample(range(len(preguntas)),6)
+        st.session_state.quiz_respuestas=[]
+        st.session_state.quiz_ronda=0
+    orden=st.session_state.quiz_orden
+    respuestas=st.session_state.quiz_respuestas
+    i=len(respuestas)
+    st.progress(i/len(orden))
+    if i < len(orden):
+        q, correcta, explicacion=preguntas[orden[i]]
+        with st.container(border=True):
+            st.caption(f"PREGUNTA {i+1} DE {len(orden)}")
+            st.subheader(q)
+            seleccion=st.radio("Selecciona un contenedor",list(opciones_quiz),index=None,format_func=opciones_quiz.get,key=f"eco_quiz_{st.session_state.quiz_ronda}_{i}")
+            if st.button("Comprobar respuesta",type="primary",disabled=seleccion is None):
+                respuestas.append(seleccion)
+                st.rerun()
+    else:
+        aciertos=sum(r==preguntas[j][1] for r,j in zip(respuestas,orden))
+        st.metric("Tu puntuación",f"{aciertos}/{len(orden)}")
+    if i:
+        q, correcta, explicacion=preguntas[orden[i-1]]
+        (st.success if respuestas[-1]==correcta else st.warning)(f"{q} — {opciones_quiz[correcta]}. {explicacion}")
+    if i==len(orden):
+        with st.expander("Revisar todas las respuestas"):
+            for r,j in zip(respuestas,orden):
+                q,c,e=preguntas[j]
+                (st.success if r==c else st.warning)(f"{q} — {opciones_quiz[c]}. {e}")
+        if st.button("Jugar otra vez",type="primary"):
+            st.session_state.quiz_orden=random.sample(range(len(preguntas)),6)
+            st.session_state.quiz_respuestas=[]
+            st.session_state.quiz_ronda+=1
+            st.rerun()
     st.caption("Actividad educativa con respuestas predefinidas, independiente de la IA.")
 
 # ==========================================
