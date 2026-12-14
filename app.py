@@ -56,8 +56,56 @@ button[kind="primary"] {background:#236548!important;color:white!important;borde
 .eco-result h2 {margin:8px 0;}
 .eco-note {background:#E6F0E2;border-radius:14px;padding:16px;margin:10px 0;}
 @media(max-width:600px){.eco-hero{padding:24px}.block-container{padding-left:1rem;padding-right:1rem}}
+ 
+.stApp {background: radial-gradient(ellipse at 10% 12%,#d1e8ce 0,transparent 42%),radial-gradient(ellipse at 95% 35%,#d4e9e3 0,transparent 45%),linear-gradient(135deg,#f8faf5,#edf3eb);background-attachment:fixed;}
+.eco-brand,.eco-hero,.assistant-head,.eco-result,.eco-note {font-family:"Inter","Segoe UI",system-ui,sans-serif;}
+.block-container {max-width:1120px;padding-top:1.6rem;}
+.eco-brand {font-size:30px;letter-spacing:-1.6px;margin-bottom:8px;}
+.eco-hero {position:relative;overflow:hidden;background:radial-gradient(ellipse at 95% 0%,#4c9366 0,transparent 50%),linear-gradient(115deg,#103a2d,#205c43);padding:38px 42px;box-shadow:0 20px 50px #173e3025;border:1px solid #ffffff35;}
+.eco-hero:after {content:"";position:absolute;width:270px;height:270px;border:1px solid #ffffff28;border-radius:50%;right:-75px;top:-100px;box-shadow:0 0 0 30px #ffffff0b,0 0 0 65px #ffffff08;pointer-events:none;}
+.eco-hero h1 {font-weight:750;line-height:1.12;letter-spacing:-.055em;max-width:850px;}
+[data-testid="stMetric"],[data-testid="stVerticalBlockBorderWrapper"],.eco-result {background:#ffffffb8;backdrop-filter:blur(18px);border:1px solid #ffffffdf;box-shadow:0 12px 35px #173e3010;}
+.st-key-eco_nav {background:#ffffff99;border-radius:22px;backdrop-filter:blur(20px);}
+.stButton button,[data-testid="stPopoverButton"] {transition:background .18s,box-shadow .18s,transform .18s;min-height:48px;border-radius:13px;}
+.stButton button:hover,[data-testid="stPopoverButton"]:hover {box-shadow:0 5px 16px #173e3020;transform:translateY(-1px);}
+[data-testid="stChatMessage"] {background:#ffffffb8;border:1px solid #ffffff;border-radius:20px;padding:18px;margin-bottom:8px;box-shadow:0 5px 18px #173e300a;}
+[data-testid="stChatInput"] {background:#ffffffb8;border-radius:18px;}
+.assistant-head {background:linear-gradient(120deg,#143f30,#327554);color:#eaf5e8;padding:26px 32px;border-radius:24px;margin:12px 0 20px;}
+.assistant-head h2 {color:white;font-size:36px;margin:4px 0;}
+[data-testid="stSidebar"] {background:#e8f0e5e8;}
+@media(max-width:600px){.eco-hero{padding:24px}.eco-hero h1{font-size:32px}.assistant-head{padding:20px}}
 </style>
 """, unsafe_allow_html=True)
+
+# Fondo local opcional: se conserva el degradado si no hay fotografía.
+from pathlib import Path
+from base64 import b64encode
+
+for extension, mime in (("webp", "image/webp"), ("jpg", "image/jpeg"),
+                        ("jpeg", "image/jpeg"), ("png", "image/png")):
+    fondo = Path(__file__).resolve().parent / "assets" / f"forest.{extension}"
+    if fondo.is_file():
+        try:
+            imagen = b64encode(fondo.read_bytes()).decode("ascii")
+        except OSError:
+            continue
+        st.markdown(f"""
+        <style>
+        .stApp {{ isolation: isolate; }}
+        .stApp::before {{
+            content: "";
+            position: fixed;
+            inset: -24px;
+            z-index: -1;
+            pointer-events: none;
+            background: linear-gradient(135deg, rgba(246,250,242,.50), rgba(226,240,229,.45)),
+                        url("data:{mime};base64,{imagen}") center / cover no-repeat;
+            filter: blur(5px) saturate(.9);
+        }}
+        [data-testid="stAppViewContainer"], [data-testid="stMain"] {{ background: transparent; }}
+        </style>
+        """, unsafe_allow_html=True)
+        break
 
 def sugerencias(texto):
     t = texto.casefold()
@@ -187,19 +235,25 @@ if conectado:
 st.markdown('<div class="eco-brand">◈ Eco<span>Classify.</span></div>',unsafe_allow_html=True)
 st.markdown('<div class="eco-hero"><div class="eco-kicker">INTELIGENCIA PARA UN FUTURO SOSTENIBLE</div><h1>Pequeñas acciones. Grandes cambios.</h1><p>Recicla mejor. Aprende en cada consulta.</p></div>',unsafe_allow_html=True)
 
-tab1, tab4, tab5, tab2, tab3 = st.tabs([
-    "🔍 Texto",
-    "📷 Fotografía",
-    "🎓 Aprende",
-    "📋 Historial",
-    "📊 Estadísticas"
-])
-
+# Navegación nativa: conserva el estado de sesión al cambiar de sección.
+if "vista" not in st.session_state:
+    st.session_state.vista = "texto"
+def navegar(vista):
+    st.session_state.vista = vista
+with st.container(border=True, key="eco_nav"):
+    n1,n2,n3,n4 = st.columns(4)
+    with n1:
+        with st.popover("Clasificar", use_container_width=True):
+            st.button("Clasificar por texto", key="nav_texto", on_click=navegar, args=("texto",), use_container_width=True)
+            st.button("Clasificar por imagen", key="nav_imagen", on_click=navegar, args=("imagen",), use_container_width=True)
+    for col, nombre, vista in [(n2,"EcoAssistant","asistente"),(n3,"Historial","historial"),(n4,"Estadísticas","estadisticas")]:
+        col.button(nombre, key="nav_"+vista, on_click=navegar, args=(vista,), type="primary" if st.session_state.vista==vista else "secondary", use_container_width=True)
+pagina = st.session_state.vista
 # ==========================================
 # CLASIFICADOR
 # ==========================================
 
-with tab1:
+if pagina == "texto":
 
     st.subheader("¿Qué quieres reciclar hoy?")
 
@@ -510,7 +564,7 @@ with tab1:
                     st.warning("Contenedores no disponibles.")
 
 # Clasificador visual
-with tab4:
+if pagina == "imagen":
     st.subheader("Identifica un residuo con una fotografía")
     st.caption("El modelo reconoce seis materiales; no identifica todos los objetos ni residuos.")
     modo = st.radio("Origen de la imagen", ["Subir fotografía", "Hacer fotografía"], horizontal=True)
@@ -567,67 +621,79 @@ with tab4:
                 if d["confianza"] >= 50:
                     st.info(info["consejo"])
                 st.metric("Confianza textual", f"{d['confianza']:.2f}%")
-                st.caption("Recomendación del modelo textual; comprueba las normas locales.")
+                st.caption("Recomendación del modelo textual; comprueba las normas locales." if d["confianza"] >= 50 else "Confianza baja: añade más información antes de reciclarlo.")
 
-with tab5:
-    st.subheader("Aprende a reciclar")
-    preguntas = [
-        ("¿Dónde va un brik de leche vacío?", "Amarillo", "Es un envase compuesto, no papel puro."),
-        ("¿Dónde va un periódico limpio?", "Azul", "El papel limpio se recoge por separado."),
-        ("¿Dónde va un tarro de vidrio vacío?", "Verde", "Es un envase de vidrio."),
-        ("¿Dónde van los restos de fruta?", "Marron", "Son residuos orgánicos."),
-        ("¿Dónde va un pañal usado?", "Gris", "Pertenece a la fracción resto."),
-        ("¿Dónde llevar una pila gastada?", "Punto_Limpio", "Requiere recogida específica; también existen contenedores de pilas."),
-    ]
-    opciones_quiz = {"Amarillo":"🟡 Amarillo", "Azul":"🔵 Azul", "Verde":"🟢 Verde", "Marron":"🟤 Marrón", "Gris":"⚫ Gris", "Punto_Limpio":"♻️ Punto limpio"}
-    preguntas += [
-        ("¿Dónde va una lata de refresco vacía?", "Amarillo", "Es un envase metálico."),
-        ("¿Dónde va una caja de cartón limpia?", "Azul", "El cartón limpio se recoge con el papel."),
-        ("¿Dónde llevar un aparato electrónico roto?", "Punto_Limpio", "Los aparatos electrónicos requieren recogida específica."),
-        ("¿Dónde van las cáscaras de huevo?", "Marron", "Son residuos orgánicos."),
-        ("¿Dónde va una botella de vino vacía?", "Verde", "Es un envase de vidrio."),
-        ("¿Dónde va una colilla apagada?", "Gris", "Es un residuo de fracción resto."),
-    ]
-    if "quiz_orden" not in st.session_state:
-        st.session_state.quiz_orden=random.sample(range(len(preguntas)),6)
-        st.session_state.quiz_respuestas=[]
-        st.session_state.quiz_ronda=0
-    orden=st.session_state.quiz_orden
-    respuestas=st.session_state.quiz_respuestas
-    i=len(respuestas)
-    st.progress(i/len(orden))
-    if i < len(orden):
-        q, correcta, explicacion=preguntas[orden[i]]
-        with st.container(border=True):
-            st.caption(f"PREGUNTA {i+1} DE {len(orden)}")
-            st.subheader(q)
-            seleccion=st.radio("Selecciona un contenedor",list(opciones_quiz),index=None,format_func=opciones_quiz.get,key=f"eco_quiz_{st.session_state.quiz_ronda}_{i}")
-            if st.button("Comprobar respuesta",type="primary",disabled=seleccion is None):
-                respuestas.append(seleccion)
-                st.rerun()
+if pagina == "asistente":
+    st.markdown('<div class="assistant-head"><span class="eco-kicker">ASISTENTE EDUCATIVO · IA LOCAL</span><h2>EcoAssistant.</h2><p>Un futuro más sostenible empieza con una pregunta.</p></div>', unsafe_allow_html=True)
+    if "eco_messages" not in st.session_state:
+        st.session_state.eco_messages = []
+    try:
+        r = requests.get(URL_API+"/chat/modelos", timeout=5)
+        r.raise_for_status()
+        modelos = r.json()["modelos"]
+    except (requests.RequestException, ValueError, KeyError):
+        modelos = []
+    # Modelo interno: Qwen preferido, Llama como alternativa si no está instalado.
+    modelo = next((m for m in ("qwen3.5:4b", "llama3.2:latest") if m in modelos), None)
+    c1, c2 = st.columns([3,1], vertical_alignment="center")
+    if c2.button("Nueva conversación", use_container_width=True):
+        st.session_state.eco_messages = []
+        st.rerun()
+    if not modelo:
+        c1.warning("EcoAssistant no está disponible. Comprueba que Ollama está abierto y que Qwen o Llama están instalados.")
     else:
-        aciertos=sum(r==preguntas[j][1] for r,j in zip(respuestas,orden))
-        st.metric("Tu puntuación",f"{aciertos}/{len(orden)}")
-    if i:
-        q, correcta, explicacion=preguntas[orden[i-1]]
-        (st.success if respuestas[-1]==correcta else st.warning)(f"{q} — {opciones_quiz[correcta]}. {explicacion}")
-    if i==len(orden):
-        with st.expander("Revisar todas las respuestas"):
-            for r,j in zip(respuestas,orden):
-                q,c,e=preguntas[j]
-                (st.success if r==c else st.warning)(f"{q} — {opciones_quiz[c]}. {e}")
-        if st.button("Jugar otra vez",type="primary"):
-            st.session_state.quiz_orden=random.sample(range(len(preguntas)),6)
-            st.session_state.quiz_respuestas=[]
-            st.session_state.quiz_ronda+=1
-            st.rerun()
-    st.caption("Actividad educativa con respuestas predefinidas, independiente de la IA.")
+        c1.caption("● Ollama conectado · conversación local")
+    mensajes = st.session_state.eco_messages
+    with st.chat_message("assistant", avatar="🌿"):
+        st.markdown("¡Hola! Soy EcoAssistant. Puedo ayudarte a reducir residuos, reutilizar objetos y aprender a reciclar mejor.")
+    pregunta = None
+    if not mensajes:
+        cols = st.columns(2)
+        for i, ejemplo in enumerate(["¿Cómo reduzco los residuos en casa?", "¿Cómo empiezo a compostar?", "¿Qué errores de reciclaje son frecuentes?", "¿Cómo reutilizo envases de vidrio?"]):
+            if cols[i%2].button(ejemplo, key="chat_sug_"+str(i), disabled=not modelo, use_container_width=True):
+                pregunta = ejemplo
+    for m in mensajes:
+        with st.chat_message(m["role"], avatar="🌿" if m["role"] == "assistant" else "👤"):
+            st.markdown(m["content"])
+    entrada = st.chat_input("Pregunta sobre reciclaje y sostenibilidad…", disabled=not modelo, max_chars=2000)
+    pregunta = entrada or pregunta
+    if pregunta:
+        mensajes.append({"role":"user","content":pregunta})
+        with st.chat_message("user", avatar="👤"):
+            st.markdown(pregunta)
+        with st.chat_message("assistant", avatar="🌿"):
+            partes = []
+            def flujo():
+                import json
+                with requests.post(URL_API+"/chat", json={"modelo":modelo,"mensajes":mensajes[-12:]}, stream=True, timeout=(5,180)) as r:
+                    r.raise_for_status()
+                    for linea in r.iter_lines():
+                        if not linea:
+                            continue
+                        evento = json.loads(linea)
+                        if evento.get("error"):
+                            raise RuntimeError(evento["error"])
+                        texto = evento.get("texto","")
+                        if texto:
+                            partes.append(texto)
+                            yield texto
+            try:
+                st.write_stream(flujo())
+                if partes:
+                    mensajes.append({"role":"assistant","content":"".join(partes)})
+                else:
+                    st.warning("El modelo no devolvió una respuesta. Inténtalo de nuevo.")
+            except (requests.RequestException, ValueError, RuntimeError) as exc:
+                st.error("No se pudo completar la respuesta. Comprueba Ollama e inténtalo de nuevo.")
+                if partes:
+                    mensajes.append({"role":"assistant","content":"".join(partes)+" [Respuesta interrumpida]"})
+    st.caption("IA generativa preentrenada · Puede cometer errores. Consulta las normas de tu municipio. Para clasificar residuos utiliza Clasificar.")
 
 # ==========================================
 # HISTORIAL
 # ==========================================
 
-with tab2:
+if pagina == "historial":
 
     st.subheader("Historial de consultas")
 
@@ -682,7 +748,7 @@ with tab2:
 # ESTADÍSTICAS
 # ==========================================
 
-with tab3:
+if pagina == "estadisticas":
 
     st.subheader("Estadísticas del sistema")
 
